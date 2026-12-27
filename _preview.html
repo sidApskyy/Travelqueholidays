@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html><body style="margin:0;background:#111;overflow:hidden">
+<script>
+const q = new URLSearchParams(location.search);
+const w = +(q.get('w') || 1440), h = +(q.get('h') || 900);
+const f = document.createElement('iframe');
+f.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;border:0;transform-origin:0 0`;
+f.src = (q.get('p') || '/') + '?' + (q.get('q') || '');
+const fit = () => { const s = Math.min(innerWidth / w, innerHeight / h); f.style.transform = `scale(${s})`; };
+addEventListener('resize', fit);
+document.body.appendChild(f);
+fit();
+addEventListener('wheel', e => e.preventDefault(), { passive: false });
+window.frame = f;
+</script></body></html>

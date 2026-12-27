@@ -1,0 +1,203 @@
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+// The Travel Que Journal — a 3D pop-up book that replaces the packages grid on the
+// home page. Real page turns (CSS 3D), paper-cut dioramas that rise on each left
+// page, waterfall / lake mist / snow inside the scenes, and the spread's own film
+// playing as a polaroid on the text page while the shared background film follows.
+// No-GL still works (pure DOM/CSS); reduced motion keeps the card grid instead.
+
+const $ = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const phone = () => innerWidth < 820;
+
+/* ------------------------------------------------------------------ */
+/* Paper-cut dioramas (inline SVG, layered so they can "pop" upward)     */
+/* ------------------------------------------------------------------ */
+const C = { paper: '#f1ebdd', ink: '#26313d', snow: '#f8f6ef', ice: '#a9c8d8', pine: '#33503f', gold: '#d9a441', dusk: '#31405c' };
+const lyr = (d, inner) => `<g class="lyr" style="--lift:${d}">${inner}</g>`;
+
+const ART = {
+  endpaper: `<svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="320" height="400" fill="${C.dusk}"/>
+    ${lyr(0, `<circle cx="160" cy="180" r="86" fill="none" stroke="${C.gold}" stroke-width="1.4" opacity="0.55"/><circle cx="160" cy="180" r="70" fill="none" stroke="${C.gold}" stroke-width="0.7" opacity="0.35"/>`)}
+    ${lyr(1, `<text x="160" y="196" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="54" fill="${C.gold}">TQ</text><text x="160" y="222" text-anchor="middle" font-size="10" letter-spacing="4" fill="${C.paper}" opacity="0.7">TRAVEL QUE</text>`)}
+    ${lyr(2, `<rect x="14" y="14" width="292" height="372" fill="none" stroke="${C.gold}" stroke-width="1" opacity="0.4"/><rect x="22" y="22" width="276" height="356" fill="none" stroke="${C.gold}" stroke-width="0.5" opacity="0.25"/>`)}
+  </svg>`,
+  paper: `<svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="320" height="400" fill="${C.paper}"/>
+    ${lyr(0, `<g stroke="${C.ink}" stroke-width="0.8" opacity="0.14" fill="none"><path d="M-10 330 Q 80 250 170 320 T 340 300"/><path d="M-10 350 Q 90 280 180 345 T 340 330"/><path d="M-10 370 Q 100 310 190 372 T 340 355"/></g>`)}
+    ${lyr(1, `<g stroke="${C.ink}" stroke-width="0.6" opacity="0.1" fill="none"><path d="M40 60 h240 M40 76 h240 M40 92 h160"/></g>`)}
+    ${lyr(2, `<g transform="translate(160 200)"><path d="M-60 40 L-18 -22 L-6 6 L8 -30 L26 12 L44 -14 L62 40 Z" fill="${C.ice}" opacity="0.9"/><circle cx="0" cy="-52" r="14" fill="${C.gold}" opacity="0.85"/></g>`)}
+  </svg>`,
+  peaks: `<svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="jSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe9f0"/><stop offset="1" stop-color="#f4ecd9"/></linearGradient></defs>
+    <rect width="320" height="400" fill="url(#jSky)"/>
+    ${lyr(0, `<path d="M0 210 L60 120 L110 190 L160 90 L220 180 L270 110 L320 190 L320 400 L0 400 Z" fill="${C.ice}" opacity="0.75"/><path d="M160 90 L176 118 L166 116 L158 126 L150 114 L142 118 Z" fill="${C.snow}"/>`)}
+    ${lyr(1, `<path d="M0 260 L70 170 L130 240 L190 150 L250 230 L320 160 L320 400 L0 400 Z" fill="${C.pine}" opacity="0.85"/><path d="M190 150 L204 172 L194 170 L186 180 L178 168 L170 172 Z" fill="${C.snow}"/>`)}
+    ${lyr(2, `<path d="M228 400 L244 210 L262 400 Z" fill="${C.dusk}"/><rect class="jf-fall" x="241" y="215" width="5" height="120" rx="2.5" fill="#dceef7" opacity="0.85"/><rect class="jf-fall" x="252" y="228" width="3.5" height="105" rx="1.75" fill="#eaf6fb" opacity="0.7" style="animation-delay:-.4s"/><ellipse class="jf-mist" cx="252" cy="345" rx="46" ry="12" fill="#ffffff" opacity="0.5"/><ellipse class="jf-mist" cx="240" cy="368" rx="60" ry="10" fill="#ffffff" opacity="0.35" style="animation-delay:-1.6s"/>`)}
+  </svg>`,
+  lake: `<svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="jDawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d9bd"/><stop offset="0.55" stop-color="#f2e4cd"/><stop offset="0.56" stop-color="#a9c8d8"/><stop offset="1" stop-color="#7fa8bf"/></linearGradient></defs>
+    <rect width="320" height="400" fill="url(#jDawn)"/>
+    ${lyr(0, `<circle cx="228" cy="120" r="34" fill="${C.gold}" opacity="0.9"/><path d="M0 225 L50 165 L110 220 L170 160 L230 215 L320 170 L320 240 L0 240 Z" fill="${C.pine}" opacity="0.55"/>`)}
+    ${lyr(1, `<rect x="0" y="238" width="320" height="162" fill="#8fb4c9" opacity="0.85"/><g class="jf-boat"><path d="M96 268 q40 14 84 0 l-8 14 q-34 8 -68 0 Z" fill="${C.dusk}"/><rect x="128" y="238" width="30" height="22" rx="4" fill="${C.paper}"/><path d="M128 238 h30 l-15 -14 Z" fill="${C.gold}"/></g><ellipse cx="160" cy="330" rx="150" ry="7" fill="#ffffff" opacity="0.28" class="jf-mist"/>`)}
+    ${lyr(2, `<ellipse class="jf-mist" cx="80" cy="252" rx="90" ry="10" fill="#ffffff" opacity="0.4"/><ellipse class="jf-mist" cx="250" cy="300" rx="110" ry="8" fill="#ffffff" opacity="0.3" style="animation-delay:-2s"/>`)}
+  </svg>`,
+  meadow: `<svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="jMeadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8e6d2"/><stop offset="1" stop-color="#f4ecd4"/></linearGradient></defs>
+    <rect width="320" height="400" fill="url(#jMeadow)"/>
+    ${lyr(0, `<circle cx="70" cy="80" r="26" fill="${C.gold}" opacity="0.8"/><path d="M0 240 Q 90 190 180 235 T 320 225 L320 400 L0 400 Z" fill="${C.pine}" opacity="0.5"/>`)}
+    ${lyr(1, `<path d="M0 300 Q 80 250 170 295 T 320 285 L320 400 L0 400 Z" fill="#7ba05b"/><g fill="${C.pine}"><path d="M52 268 l14 -44 14 44 Z"/><path d="M44 272 h28 v-8 h-28 Z"/><path d="M238 262 l12 -38 12 38 Z"/><path d="M230 266 h26 v-7 h-26 Z"/><path d="M286 276 l10 -30 10 30 Z"/></g>`)}
+    ${lyr(2, `<g class="jf-pony"><ellipse cx="120" cy="330" rx="20" ry="10" fill="${C.dusk}"/><circle cx="140" cy="318" r="7" fill="${C.dusk}"/><path d="M112 336 v10 M128 336 v10" stroke="${C.dusk}" stroke-width="3"/></g><g class="jf-pony" style="animation-delay:-1.2s"><ellipse cx="196" cy="344" rx="18" ry="9" fill="${C.dusk}"/><circle cx="214" cy="333" r="6" fill="${C.dusk}"/><path d="M188 350 v9 M204 350 v9" stroke="${C.dusk}" stroke-width="3"/></g>`)}
+  </svg>`,
+  snow: `<svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="jSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8ef"/><stop offset="1" stop-color="#f6f4ee"/></linearGradient></defs>
+    <rect width="320" height="400" fill="url(#jSnow)"/>
+    ${lyr(0, `<path d="M0 200 L70 90 L130 170 L200 70 L260 160 L320 100 L320 220 L0 220 Z" fill="${C.ice}"/><path d="M70 90 L84 112 L72 110 L64 120 L56 108 L48 112 Z M200 70 L212 90 L202 88 L194 98 L186 86 L178 90 Z" fill="${C.snow}"/>`)}
+    ${lyr(1, `<path d="M0 400 L40 190 L96 320 L150 150 L210 300 L260 170 L320 280 L320 400 Z" fill="${C.paper}"/><path d="M0 400 L30 260 L80 340 L140 210 L200 330 L250 240 L320 320 L320 400 Z" fill="#e8edf2"/>`)}
+    ${lyr(2, `<path d="M30 400 L150 250 L270 400" fill="none" stroke="${C.dusk}" stroke-width="1.6" opacity="0.5"/><line x1="60" y1="120" x2="280" y2="60" stroke="${C.dusk}" stroke-width="1" opacity="0.55"/><g class="jf-gondola"><rect x="118" y="88" width="16" height="10" rx="3" fill="${C.red || '#c0392b'}"/><rect x="206" y="72" width="16" height="10" rx="3" fill="#c0392b"/></g><g fill="#ffffff"><circle class="jf-flake" cx="40" cy="40" r="2.2"/><circle class="jf-flake" cx="90" cy="90" r="1.6" style="animation-delay:-1s"/><circle class="jf-flake" cx="150" cy="30" r="2.6" style="animation-delay:-2s"/><circle class="jf-flake" cx="230" cy="110" r="1.8" style="animation-delay:-.5s"/><circle class="jf-flake" cx="290" cy="50" r="2.2" style="animation-delay:-1.6s"/><circle class="jf-flake" cx="60" cy="160" r="1.5" style="animation-delay:-2.4s"/></g>`)}
+  </svg>`,
+  moon: `<svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="jNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a44"/><stop offset="1" stop-color="#31405c"/></linearGradient></defs>
+    <rect width="320" height="400" fill="url(#jNight)"/>
+    ${lyr(0, `<circle cx="238" cy="86" r="30" fill="${C.paper}" opacity="0.95"/><circle cx="228" cy="78" r="26" fill="${C.dusk}" opacity="0.35"/><g fill="${C.paper}" opacity="0.7"><circle cx="40" cy="50" r="1.6"/><circle cx="110" cy="34" r="1.2"/><circle cx="180" cy="60" r="1.5"/><circle cx="270" cy="150" r="1.3"/><circle cx="70" cy="130" r="1.4"/></g>`)}
+    ${lyr(1, `<path d="M0 240 L60 150 L120 220 L190 130 L260 210 L320 160 L320 400 L0 400 Z" fill="#22304a"/>`)}
+    ${lyr(2, `<path d="M120 400 C 150 340 170 320 200 300" fill="none" stroke="${C.gold}" stroke-width="2" opacity="0.5" stroke-dasharray="1 7" stroke-linecap="round"/><path d="M0 400 L90 330 L160 400 Z" fill="#182542" opacity="0"/>`)}
+  </svg>`,
+};
+
+/* ------------------------------------------------------------------ */
+/* The six spreads: cover, Classic, Honeymoon, Family, Group, colophon  */
+/* ------------------------------------------------------------------ */
+const wa = (t) => `https://wa.me/917889401739?text=${encodeURIComponent(`Hello Travel Que Holidays, I would like a quote for ${t}. Dates: [ ]. Travellers: [ ]. Travelling from: [ ].`)}`;
+const vid = (f) => (f == null ? '' : `<video class="jvid" muted loop playsinline preload="none" poster="/posters/v${f + 1}.jpg" data-src="/videos/v${f + 1}.mp4"></video>`);
+
+const SPREADS = [
+  { diapo: 'endpaper', film: 11, txt: { tag: '( The Travel Que Journal )', title: 'Kashmir,<br />in five chapters', route: 'Srinagar · Gulmarg · Pahalgam · Sonamarg', desc: 'Four journeys we plan every week, bound like a travel journal. Turn the pages — each one opens a valley.', href: '#journal', cta: 'Begin the journey', wa: null } },
+  { diapo: 'peaks', film: 11, txt: { tag: 'Chapter one · Classic', title: 'Kashmir Classic', route: '5 nights · 6 days · four valleys', desc: 'A balanced first Kashmir holiday: lakeside mornings, mountain days and a night in the Pahalgam valley.', href: '/kashmir-classic-5-nights-6-days/', cta: 'Read the itinerary', wa: wa('Kashmir Classic') } },
+  { diapo: 'lake', film: 18, txt: { tag: 'Chapter two · For two', title: 'Kashmir Honeymoon', route: '5 nights · 6 days · a slower rhythm', desc: 'Lake mornings, a private shikara, mountain days and long evenings — planned around the two of you.', href: '/kashmir-honeymoon/', cta: 'Read the itinerary', wa: wa('Kashmir Honeymoon') } },
+  { diapo: 'meadow', film: 6, txt: { tag: 'Chapter three · All ages', title: 'Family Holidays', route: 'Flexible pace · every generation', desc: 'Shorter drives, flexible days and stays that suit every room — children and grandparents alike.', href: '/family-holidays/', cta: 'Read the itinerary', wa: wa('a family holiday') } },
+  { diapo: 'snow', film: 4, txt: { tag: 'Chapter four · Together', title: 'Group Tours', route: '10 travellers or sixty', desc: 'Rooming, vehicles, meals and timing planned together — one clear plan for the whole group.', href: '/group-holidays/', cta: 'Read the itinerary', wa: wa('a group tour') } },
+  { diapo: 'moon', film: 22, txt: { tag: '( The last page )', title: 'Write your<br />own chapter', route: 'Pattan, Kashmir · NH1A', desc: 'Tell us your dates, group and travel style — we will shape the route, stays and price around you.', href: '#plan', cta: 'Plan my trip', wa: wa('a Kashmir trip') } },
+];
+
+const txtHTML = (t, film) => `
+  ${vid(film)}
+  <span class="jtag">${t.tag}</span>
+  <h3 class="jtitle">${t.title}</h3>
+  <p class="jroute">${t.route}</p>
+  <p class="jdesc">${t.desc}</p>
+  <div class="jcta">
+    <a class="jlink" href="${t.href}"${t.href.startsWith('#') ? ' data-scrollto="#plan"' : ''}>${t.cta} →</a>
+    ${t.wa ? `<a class="jwa" href="${t.wa}" target="_blank" rel="noopener">WhatsApp us</a>` : ''}
+  </div>`;
+
+const face = (s, side) => `<div class="jface jface--${side}"><div class="pg"><div class="pg__art">${ART[s.diapo]}</div><div class="pg__txt">${txtHTML(s.txt, s.film)}</div></div></div>`;
+
+export function buildJournal({ stage, reduced = false, lenis } = {}) {
+  const sec = $('#journal');
+  if (!sec || reduced) return;
+  const book = $('#book', sec);
+  if (!book) return;
+
+  // static left page: the inside cover (state 0's left page)
+  book.insertAdjacentHTML('beforeend', `<div class="jbase"><div class="pg"><div class="pg__art">${ART.endpaper}</div></div></div>`);
+
+  // leaves: L_i front = right page of state i, back = state i+1 (art for left page / full card on phones)
+  const leaves = SPREADS.map((s, i) => {
+    const leaf = document.createElement('div');
+    leaf.className = 'leaf';
+    leaf.innerHTML = face(s, 'front') + (i < SPREADS.length - 1 ? face(SPREADS[i + 1], 'back') : face(SPREADS[i], 'back'));
+    book.appendChild(leaf);
+    return leaf;
+  });
+
+  const hint = document.createElement('div');
+  hint.className = 'journal__hint';
+  hint.innerHTML = '<span>Scroll — the journal opens</span><i></i>';
+  sec.querySelector('.journal__stage')?.appendChild(hint);
+  const counter = document.createElement('div');
+  counter.className = 'journal__counter';
+  counter.innerHTML = '<b>00</b><i>/ 06</i>';
+  sec.querySelector('.journal__stage')?.appendChild(counter);
+  const cnum = $('b', counter);
+
+  // the packages grid was the fallback; the journal is the show
+  const pk = $('.packages');
+  if (pk) { pk.style.display = 'none'; pk.removeAttribute('data-section'); pk.removeAttribute('data-card'); pk.removeAttribute('data-video'); }
+  document.body.classList.add('journal-on');
+
+  const TURNS = SPREADS.length - 1; // leaves L0..L4 turn; L5 is the last right page
+  const U = 5.9; // scroll units across the section (turns + dwell + settle)
+  const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  const mobile = phone();
+
+  const setH = () => { sec.style.height = `${Math.round(innerHeight * (0.75 + U * 0.92 + 0.45))}px`; };
+  setH();
+
+  // the video that belongs to each visible spread: the right page on desktop,
+  // the just-landed card on phones
+  const stateVideo = SPREADS.map((s, k) => {
+    if (k === 0) return $('.jface--front .jvid', leaves[0]);
+    return mobile ? $('.jface--back .jvid', leaves[k - 1]) : $('.jface--front .jvid', leaves[k]);
+  });
+
+  let active = -1;
+  const playVideo = (k) => {
+    stateVideo.forEach((v, i) => {
+      if (!v) return;
+      if (i === k) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+    });
+  };
+
+  const faces = leaves.map((l) => ({
+    front: $('.jface--front', l), back: $('.jface--back', l),
+    frontTxt: $('.jface--front .pg__txt', l), backTxt: $('.jface--back .pg__txt', l),
+  }));
+  const jbase = $('.jbase', book);
+
+  const drive = (p) => {
+    const fs = leaves.map((_, i) => (i < TURNS ? smooth((p * U - i * (U / TURNS)) / 0.82) : 0));
+    const turned = fs.filter((f) => f > 0.985).length; // settled turns so far
+    let cur = 0;
+    fs.forEach((f, i) => { if (f > 0.72) cur = Math.min(i + 1, SPREADS.length - 1); });
+
+    leaves.forEach((leaf, i) => {
+      const f = fs[i];
+      if (i >= TURNS) {
+        const z = (-i * 0.7).toFixed(2);
+        leaf.style.transform = mobile ? `translateZ(${z}px) rotateX(0deg)` : `translateZ(${z}px) rotateY(0deg)`;
+        leaf.style.setProperty('--open', '0');
+      } else {
+        const rot = -180 * f;
+        const z = i === 0 ? 0 : (-i * 0.7) + f * (i * 1.4);
+        leaf.style.transform = mobile ? `translateZ(${z.toFixed(2)}px) rotateX(${(rot * 0.96).toFixed(2)}deg)` : `translateZ(${z.toFixed(2)}px) rotateY(${rot.toFixed(2)}deg)`;
+        // the landed left page's diorama rises once its leaf has settled
+        leaf.style.setProperty('--open', smooth((f - 0.86) / 0.14).toFixed(3));
+      }
+      // covered faces leave the tab order and the paint list (visibility, not display);
+      // a turning leaf shows both faces, and the next right page is revealed beneath it
+      const mid = f > 0.001 && f < 0.999;
+      const { front, back } = faces[i];
+      front.style.visibility = (mid || (mobile ? i === 0 && turned === 0 : i === turned || i === turned + 1)) ? 'visible' : 'hidden';
+      back.style.visibility = (mid || i === turned - 1) ? 'visible' : 'hidden';
+      const fActive = mid || (mobile ? i === 0 && turned === 0 : i === turned || i === turned + 1);
+      const bActive = mid || i === turned - 1;
+      faces[i].frontTxt.inert = !fActive;
+      faces[i].backTxt.inert = !bActive;
+    });
+    if (jbase) jbase.style.visibility = turned === 0 ? 'visible' : 'hidden';
+
+    if (cur !== active) {
+      active = cur;
+      cnum.textContent = String(cur + 1).padStart(2, '0');
+      stage?.setVideo?.(SPREADS[cur].film);
+      playVideo(cur);
+      hint.style.opacity = cur > 0 ? '0' : '';
+    }
+  };
+
+  drive(0);
+  ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onUpdate: (s) => drive(s.progress) });
+  addEventListener('resize', () => { setH(); ScrollTrigger.refresh(); });
+}
