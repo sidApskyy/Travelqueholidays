@@ -36,7 +36,7 @@ export class FallbackStage {
     if (i === this.target || !this.sources[i]) return;
     this.target = i;
     const back = this.layers[1 - this.front];
-    back.poster = this.sources[i].replace('/videos/', '/posters/').replace('.mp4', '.jpg');
+    back.poster = this.sources[i].replace(/\/videos\/(m\/)?/, '/posters/').replace('.mp4', '.jpg');
     back.src = this.sources[i];
     back.play().catch(() => {});
     back.classList.add('is-on');

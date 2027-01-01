@@ -1,3 +1,4 @@
+import { vsrc } from './media.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 // The Travel Que Journal — a 3D pop-up book that replaces the packages grid on the
@@ -70,7 +71,7 @@ const ART = {
 /* The six spreads: cover, Classic, Honeymoon, Family, Group, colophon  */
 /* ------------------------------------------------------------------ */
 const wa = (t) => `https://wa.me/917889401739?text=${encodeURIComponent(`Hello Travel Que Holidays, I would like a quote for ${t}. Dates: [ ]. Travellers: [ ]. Travelling from: [ ].`)}`;
-const vid = (f) => (f == null ? '' : `<video class="jvid" muted loop playsinline preload="none" poster="/posters/v${f + 1}.jpg" data-src="/videos/v${f + 1}.mp4"></video>`);
+const vid = (f) => (f == null ? '' : `<video class="jvid" muted loop playsinline preload="none" poster="/posters/v${f + 1}.jpg" data-src="${vsrc(f + 1)}"></video>`);
 
 const SPREADS = [
   { diapo: 'endpaper', film: 11, txt: { tag: '( The Travel Que Journal )', title: 'Kashmir,<br />in five chapters', route: 'Srinagar · Gulmarg · Pahalgam · Sonamarg', desc: 'Four journeys we plan every week, bound like a travel journal. Turn the pages — each one opens a valley.', href: '#journal', cta: 'Begin the journey', wa: null } },
@@ -132,7 +133,7 @@ export function buildJournal({ stage, reduced = false, lenis } = {}) {
   const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
   const mobile = phone();
 
-  const setH = () => { sec.style.height = `${Math.round(innerHeight * (0.75 + U * 0.92 + 0.45))}px`; };
+  const setH = () => { sec.style.height = `${Math.round(innerHeight * (0.75 + U * (mobile ? 0.66 : 0.92) + 0.45))}px`; };
   setH();
 
   // the video that belongs to each visible spread: the right page on desktop,

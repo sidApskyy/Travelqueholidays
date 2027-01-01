@@ -204,11 +204,11 @@ Phases (do the first one not marked DONE; update this list as you go)
       `/kashmir-travel-guide/`. Add each to the header nav, footer and `MENU`.      STATUS: DONE (all three live, in nav/footer/menu)
 - 7.6 Technical SEO: titles/descriptions per SEO.md, JSON-LD (FAQPage, TouristTrip,
       TouristDestination, BreadcrumbList, TravelAgency), sitemap, redirects for the old
-      WordPress URLs in `render.yaml`, home page title/H1 check.                    STATUS: DONE except: per-page OG images for the 3 new pages (they fall back to /og.jpg; run scripts/_og.py), home H1 unchanged by design
+      WordPress URLs in `render.yaml`, home page title/H1 check.                    STATUS: DONE (OG images for all pages incl. the new guides; home title/description now target "kashmir tour packages")
 - 7.7 QA: build; every page at 1440 and 390 wide; no horizontal scroll; no-JS;
-      keyboard; word counts (target 900+ on destination/tour pages).                STATUS: PARTLY — build passes; all 16 pages checked at 1440 and 390 (no console errors, no sideways scroll, one h1); screenshots reviewed for guide/tour/plain layouts. NOT done: keyboard-only pass, real phone, Lighthouse
+      keyboard; word counts (target 900+ on destination/tour pages).                STATUS: DONE — build, 17 pages at 1440/390, no-JS, keyboard tab order (skip link first, visible focus ring everywhere). Real devices still open (Phase 8)
 - 7.8 Clean-up (optional): remove sub-page-only code from `src/main.js`/`modules.js`
-      (buildNext, HERO_IN variants, CUTS for pages) now that sub-pages do not load it. STATUS: TODO
+      (buildNext, HERO_IN variants, CUTS for pages) now that sub-pages do not load it. STATUS: DONE — buildFaq/buildWall/buildNext/buildGallery, HERO_IN, HERO_END_TW and the per-page colour grade removed (home JS 78.6 → 71.5 kB)
 
 Needs the owner (blocks the best SEO results)
 - Real "from ₹" prices per tour (enables `/kashmir-trip-cost/` and price-rich results).
@@ -225,9 +225,47 @@ Phase 7 follow-ups (next agent, in this order)
 5. Phase 7.8 clean-up of dead sub-page code in main.js/modules.js (buildNext, buildFaq, buildWall, buildGallery, HERO_IN variants).
 6. After deploy: submit `/sitemap.xml` in Google Search Console; re-check the fact sheet every season.
 
+## PHASE 8 — The "10/10" audit (2 Jan 2027)
+
+Full-site audit (29 items) done after Phase 7. Status of each group:
+
+DONE (no owner input needed)
+- Speed: header dropdown thumbnails load on first use of the nav (`armNavThumbs` in src/media.js) —
+  inner pages dropped from ~913 kB to ~150 kB on phones. Light 480px film encodes in `public/videos/m/`
+  (18 MB for all 24, vs 60 MB) chosen by `LITE` in src/media.js (small screens, data saver, 2G/3G).
+  720px stills in `public/posters/l/` used via srcset for hero/band/wide film windows.
+  Cache-Control + security headers in render.yaml.
+- Search: every title ≤ 60 and description ≤ 160 characters (the generator now warns). Home JSON-LD gains
+  hasMap, sameAs and all four tours. OG images for every page (`scripts/_og-pages.mjs` + `_og.py`).
+  apple-touch-icon, icon-192/512 and manifest.webmanifest.
+- New page `/kashmir-in-winter/` (targets "kashmir in december/january/february", ~1,200 words), in the
+  Guide dropdown, burger menu, footer and MENU.
+- Enquiries: optional name field in the planner (all pages; "Name: …" line in the WhatsApp message;
+  privacy text updated). Sticky quote bar on tour pages below 1060px (hides at the hero and the planner).
+- Design: inner-page labels are at least 12px; wide tables fade their edge and show a swipe hint.
+  Home on phones is ~26 screens instead of ~29 (shorter pinned scenes ≤820px; journal 0.66 units/turn).
+- Code: dead sub-page code removed from main.js/modules.js/style.css (Phase 7.8).
+
+OPEN — needs the owner
+1. Real "from ₹" prices per tour → then build `/kashmir-trip-cost/` (high search demand).
+2. Photos of Ishfaq, the team, the office and vehicles → About page + home "Why" scene.
+3. J&K Tourism registration / GST number if held → footer + About + TravelAgency JSON-LD.
+4. Hotel / houseboat categories actually used → tour pages "Stay style".
+5. Terms & cancellation conditions → `/terms/` page (linked from the planner and footer).
+6. Confirm video rights and the locations of v17, v18, v22; review every fact on the guide pages.
+7. Office hours and map pin (exact coordinates) → JSON-LD openingHours/geo.
+8. Ladakh, Vaishno Devi, Doodhpathri itineraries if he wants those pages back.
+
+OPEN — after launch
+9. Google Search Console (submit /sitemap.xml) and an analytics tool of the owner's choice.
+10. Point the Google Business Profile website link at the new pages.
+11. Real-device checks: iPhone Safari (autoplay, fixed quote bar) and a mid-range Android.
+12. Optional: a real enquiry form (needs a form service) alongside WhatsApp.
+13. Refresh site/reviews.json from Google every few months (dates are relative to 24 Nov 2026).
+
 ## Continuation prompt (paste to the next agent)
 
-"Read AGENTS.md and ROADMAP.md in E:\travelling. Start with "PHASE 7" and its follow-ups list, then site/SEO.md. Continue from the first item not marked DONE.
+"Read AGENTS.md and ROADMAP.md in E:\travelling. Start with "PHASE 8" (open items), then "PHASE 7" and site/SEO.md. Continue from the first item not marked DONE.
 Keep the vision and rules of taste. Content only from site/content.mjs facts. After each change run
 `npm run build` and check the page in the browser at 1440x900 and 390x800. Update ROADMAP.md status."
 

@@ -1,0 +1,13 @@
+{
+  "name": "Travel Que Holidays",
+  "short_name": "Travel Que",
+  "description": "Kashmir holidays planned by a local team in Pattan, Kashmir.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#07090c",
+  "theme_color": "#07090c",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

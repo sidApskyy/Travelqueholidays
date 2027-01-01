@@ -57,7 +57,7 @@ export const companyPages = [
     slug: 'about-us', name: 'Our story', film: 13,
     filmCap: 'A lone chinar by the saffron fields, Pampore',
     title: 'About Travel Que Holidays: A Kashmir Travel Company',
-    desc: 'Travel Que Holidays is a travel company based in Pattan, Jammu & Kashmir. Ishfaq and the team plan Kashmir holidays with clear routes and written quotations.',
+    desc: 'Travel Que Holidays is a travel company in Pattan, Jammu & Kashmir. Ishfaq and the team plan Kashmir holidays with clear routes and written quotes.',
     teaser: 'A travel company in Pattan, Kashmir, and how Ishfaq and the team plan a trip.',
     eyebrow: 'About Travel Que Holidays',
     h1: 'A Kashmir travel company, *close to your journey*',
@@ -154,7 +154,7 @@ export const companyPages = [
       { id: 'policy', nav: 'Policy', h: 'Privacy *policy*', blocks: [
         { steps: [
           ['Who we are', 'Travel Que Holidays, NH1A, Baramulla–Srinagar Road, opposite Industrial Training Institute, Pattan, Jammu & Kashmir 193121. Phone and WhatsApp +91 788 940 1739, email travelqueholidays@gmail.com.'],
-          ['What this website collects', 'Nothing is sent from this website to a server of ours. The trip planner does not submit a form: it writes a WhatsApp message with your answers (destination, trip type, month, number of travellers, starting city) and opens WhatsApp, where you decide whether to send it.'],
+          ['What this website collects', 'Nothing is sent from this website to a server of ours. The trip planner does not submit a form: it writes a WhatsApp message with your answers (destination, trip type, month, number of travellers, starting city and, if you add it, your name) and opens WhatsApp, where you decide whether to send it.'],
           ['What you share with us', 'When you message, call or email us you share what you choose to: usually your name, phone number, travel dates, group size, starting city and preferences. Later, a booking may need traveller names, ID details for hotels and permits, and arrival information.'],
           ['How we use it', 'Only to answer your enquiry, prepare your itinerary and quotation, and arrange the hotels, transport and activities you confirm. We share the details a supplier needs (for example a hotel or driver) and nothing more. We do not sell your details or use them for unrelated advertising.'],
           ['How long we keep it', 'Enquiry conversations stay in our WhatsApp, phone and email accounts. Booking records are kept for as long as accounting and legal obligations require. Ask us and we will delete what we are not required to keep.'],

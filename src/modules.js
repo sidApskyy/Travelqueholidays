@@ -1,100 +1,8 @@
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { FILMS, REEL } from './films.js';
 
-// Scenes that only exist on sub-pages, plus the cut between pages.
-// Every builder is a no-op when its markup is absent.
+// The cut between pages: the home page raises a curtain before it navigates.
+// (Sub-page scenes moved to src/page.js in Phase 7.)
 const $ = (s, c = document) => c.querySelector(s);
-const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-
-/* FAQ: native <details>, eased open, one answer at a time */
-export function buildFaq({ reduced = false } = {}) {
-  const items = $$('.faq__item');
-  const shut = (d) => {
-    const body = $('.faq__a', d);
-    gsap.to(body, {
-      height: 0, opacity: 0, duration: reduced ? 0 : 0.45, ease: 'power2.inOut', overwrite: true,
-      onComplete: () => { d.open = false; gsap.set(body, { clearProps: 'height,opacity' }); },
-    });
-    d.classList.remove('is-open');
-  };
-  items.forEach((d) => {
-    $('summary', d).addEventListener('click', (e) => {
-      e.preventDefault();
-      if (d.classList.contains('is-open')) return shut(d);
-      items.filter((o) => o !== d && o.classList.contains('is-open')).forEach(shut);
-      d.open = true;
-      d.classList.add('is-open');
-      gsap.fromTo($('.faq__a', d), { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: reduced ? 0 : 0.8, ease: 'expo.out', overwrite: true });
-    });
-  });
-}
-
-/* Review wall: every Google review, searchable, revealed a page at a time */
-export function buildWall({ reduced = false } = {}) {
-  const grid = $('#wallGrid');
-  if (!grid) return;
-  const cards = $$('.rv', grid);
-  const input = $('#wallQ');
-  const count = $('#wallCount');
-  const more = $('#wallMore');
-  const PAGE = 24;
-  let limit = PAGE;
-
-  const apply = (animate = true) => {
-    const q = input.value.trim().toLowerCase();
-    const hits = q ? cards.filter((c) => c.dataset.t.includes(q)) : cards;
-    const show = new Set(q ? hits : hits.slice(0, limit));
-    const fresh = [];
-    cards.forEach((c) => {
-      const on = show.has(c);
-      if (on && c.hidden) fresh.push(c);
-      c.hidden = !on;
-    });
-    more.hidden = !!q || limit >= cards.length;
-    count.textContent = q
-      ? (hits.length ? `${hits.length} of ${cards.length} reviews mention “${input.value.trim()}”` : `No review mentions “${input.value.trim()}” — try another word`)
-      : `Showing ${Math.min(limit, cards.length)} of ${cards.length} reviews`;
-    if (animate && !reduced && fresh.length) {
-      gsap.fromTo(fresh, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: { each: 0.03, from: 'start' }, overwrite: true, clearProps: 'transform' });
-    }
-  };
-  cards.forEach((c) => { c.hidden = true; });
-  apply(false);
-  if (!reduced) {
-    gsap.set(cards.slice(0, PAGE), { y: 60, opacity: 0 });
-    ScrollTrigger.batch(cards.slice(0, PAGE), {
-      start: 'top 92%', once: true,
-      onEnter: (b) => gsap.to(b, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.06, clearProps: 'transform' }),
-    });
-  }
-  let t;
-  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(apply, 120); });
-  more.addEventListener('click', () => { limit += PAGE; apply(); });
-}
-
-/* Next chapter: the last scene of a page hands over to the next page */
-export function buildNext({ stage, reduced = false } = {}) {
-  const sec = $('.next');
-  if (!sec) return;
-  const chars = $$('.next__title .ch', sec);
-  gsap.set(chars, { yPercent: 115 });
-  gsap.set($$('.next__sub, .next__go', sec), { opacity: 0, y: 30 });
-  ScrollTrigger.create({
-    trigger: sec, start: 'top 55%',
-    onEnter: () => {
-      gsap.to(chars, { yPercent: 0, rotate: 0, duration: 1.4, stagger: 0.03, ease: 'expo.out' });
-      gsap.to($$('.next__sub, .next__go', sec), { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, delay: 0.4, ease: 'expo.out' });
-    },
-    onLeaveBack: () => {
-      gsap.to(chars, { yPercent: 115, duration: 0.5, ease: 'power2.in', overwrite: true });
-      gsap.to($$('.next__sub, .next__go', sec), { opacity: 0, y: 30, duration: 0.4, overwrite: true });
-    },
-  });
-  gsap.fromTo($('.next__title', sec), { scale: 0.86 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'center center', scrub: true } });
-  const link = $('.next__link', sec);
-  link.addEventListener('pointerenter', () => !reduced && gsap.fromTo(stage.fx, { kick: 0.5 }, { kick: 0, duration: 1.4, ease: 'expo.out' }));
-}
 
 /* Page-to-page: every internal link is a film cut. The curtain rises with the
    destination's name, we navigate under it, and the next page lifts it again. */
@@ -116,6 +24,7 @@ const NAMES = {
   '/kashmir-tour-packages/': 'Tour packages',
   '/best-time-to-visit-kashmir/': 'The seasons',
   '/kashmir-travel-guide/': 'Travel guide',
+  '/kashmir-in-winter/': 'Winter',
 };
 
 /* Each destination gets its own curtain cut — cover and reveal are a pair.
@@ -214,108 +123,6 @@ export function readCut() {
   } catch { return null; }
 }
 
-/* Gallery: contact sheet of the sixteen films — hover previews on fine
-   pointers, click opens a lightbox player with prev/next and keyboard. */
-export function buildGallery({ stage, reduced = false, isTouch = false, lenis } = {}) {
-  const grid = $('#sheetGrid');
-  if (!grid) return;
-  const tiles = $$('.ft', grid);
-  const fine = !isTouch && matchMedia('(hover: hover)').matches;
-  const films = REEL.map((f) => [...FILMS[f], f]);
-  let open = -1;
-  let lastFocus = null;
-
-  // hover preview: each tile lazily loads its own film (posters stay underneath)
-  tiles.forEach((t, i) => {
-    const v = $('video', t);
-    if (!fine || reduced) return;
-    let armed = false;
-    t.addEventListener('pointerenter', () => {
-      if (!armed) { armed = true; v.src = `/videos/v${films[i][2] + 1}.mp4`; }
-      v.play().then(() => t.classList.add('is-on')).catch(() => {});
-    });
-    t.addEventListener('pointerleave', () => { v.pause(); t.classList.remove('is-on'); });
-  });
-
-  // lightbox
-  const lb = document.createElement('div');
-  lb.className = 'lb';
-  lb.setAttribute('role', 'dialog');
-  lb.setAttribute('aria-modal', 'true');
-  lb.setAttribute('aria-label', 'Film player');
-  lb.hidden = true;
-  lb.innerHTML = `
-    <div class="lb__box">
-      <button class="lb__close" type="button" aria-label="Close film">Close</button>
-      <button class="lb__nav lb__prev" type="button" aria-label="Previous film">‹</button>
-      <button class="lb__nav lb__next" type="button" aria-label="Next film">›</button>
-      <div class="lb__screen">
-        <img class="lb__poster" alt="" />
-        <video playsinline controls preload="metadata"></video>
-      </div>
-      <div class="lb__cap"><b class="lb__num"></b><i class="lb__title"></i><small class="lb__place"></small></div>
-    </div>`;
-  document.body.appendChild(lb);
-  const v = $('video', lb);
-  const poster = $('.lb__poster', lb);
-  const num = $('.lb__num', lb);
-  const title = $('.lb__title', lb);
-  const place = $('.lb__place', lb);
-  const closeBtn = $('.lb__close', lb);
-
-  const show = (i) => {
-    open = (i + films.length) % films.length;
-    const [t, p, f] = films[open];
-    num.textContent = `${String(open + 1).padStart(2, '0')} / ${films.length}`;
-    title.textContent = t;
-    place.textContent = p;
-    v.src = `/videos/v${f + 1}.mp4`;
-    poster.src = `/posters/v${f + 1}.jpg`;
-    poster.hidden = false;
-    v.play().then(() => { poster.hidden = true; }).catch(() => {});
-    tiles.forEach((el, j) => el.classList.toggle('is-here', j === open));
-  };
-  const openLb = (i) => {
-    lastFocus = document.activeElement;
-    lb.hidden = false;
-    document.body.classList.add('lb-open');
-    lenis?.stop();
-    show(i);
-    gsap.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' });
-    gsap.fromTo('.lb__box', { y: 26, scale: 0.97 }, { y: 0, scale: 1, duration: 0.8, ease: 'expo.out' });
-    closeBtn.focus();
-  };
-  const closeLb = () => {
-    if (lb.hidden) return;
-    gsap.to(lb, {
-      opacity: 0, duration: 0.35, ease: 'power2.in',
-      onComplete: () => {
-        lb.hidden = true;
-        v.pause();
-        v.removeAttribute('src');
-        v.load();
-        document.body.classList.remove('lb-open');
-        lenis?.start();
-        gsap.set(lb, { clearProps: 'opacity' });
-        gsap.set('.lb__box', { clearProps: 'transform' });
-        lastFocus?.focus?.();
-      },
-    });
-  };
-  const step = (d) => { v.pause(); show(open + d); };
-
-  tiles.forEach((t, i) => t.addEventListener('click', () => openLb(i)));
-  closeBtn.addEventListener('click', closeLb);
-  $('.lb__prev', lb).addEventListener('click', () => step(-1));
-  $('.lb__next', lb).addEventListener('click', () => step(1));
-  lb.addEventListener('click', (e) => { if (e.target === lb || e.target.classList.contains('lb__screen')) closeLb(); });
-  document.addEventListener('keydown', (e) => {
-    if (lb.hidden) return;
-    if (e.key === 'Escape') closeLb();
-    else if (e.key === 'ArrowLeft') step(-1);
-    else if (e.key === 'ArrowRight') step(1);
-  });
-}
 export function buildNav({ travelTo, lenis }) {
   let leaving = false;
   document.addEventListener('click', (e) => {

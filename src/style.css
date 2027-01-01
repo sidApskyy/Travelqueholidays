@@ -1443,26 +1443,23 @@ body:not(.journal-on) .journal { display: none; }
   box-shadow: 0 0 16px rgba(242, 181, 68, 0.8);
 }
 
-/* ---------- per-page colour grade: tints the film+card, UI stays clean ---------- */
-body::after {
-  content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
-  background: var(--grade, transparent); opacity: 0.85;
-}
-body[data-page="kashmir-srinagar"] { --grade: rgba(88, 138, 196, 0.13); }
-body[data-page="kashmir-gulmarg"] { --grade: rgba(150, 172, 205, 0.13); }
-body[data-page="kashmir-pahalgam"] { --grade: rgba(86, 138, 92, 0.13); }
-body[data-page="kashmir-sonamarg"] { --grade: rgba(208, 168, 88, 0.14); }
-body[data-page="kashmir-classic-5-nights-6-days"] { --grade: rgba(198, 158, 88, 0.11); }
-body[data-page="kashmir-honeymoon"] { --grade: rgba(198, 126, 106, 0.13); }
-body[data-page="family-holidays"] { --grade: rgba(118, 148, 88, 0.12); }
-body[data-page="group-holidays"] { --grade: rgba(88, 128, 192, 0.13); }
-body[data-page="gallery"] { --grade: rgba(190, 158, 96, 0.10); }
-body[data-page="reviews"] { --grade: rgba(198, 148, 78, 0.12); }
-body[data-page="about-us"] { --grade: rgba(24, 30, 48, 0.18); }
-body[data-page="contact"] { --grade: rgba(78, 138, 148, 0.12); }
-body[data-page="privacy"] { --grade: rgba(118, 118, 130, 0.09); }
-body[data-page="notfound"] { --grade: rgba(24, 30, 48, 0.18); }
-
 /* page-to-page: a plain cross-fade (editorial pages have no curtain) */
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* planner: optional name shares the second row with the trip-type chips */
+.field--name { border-top: 1px solid var(--faint); }
+.field--name small { letter-spacing: 0.08em; text-transform: none; opacity: 0.7; }
+.field--chips { grid-column: 2 / 4; border-left: 0; }
+@media (max-width: 1100px) { .field--name { grid-column: 1 / -1; border-right: 0; } .field--chips { grid-column: 1 / -1; } }
+@media (max-width: 820px) { .field--name { border-top: 0; } }
+
+/* home on phones: the pinned scenes keep their choreography on a shorter scroll (page was ~27 screens) */
+@media (max-width: 820px) {
+  .hero { height: 170vh; }
+  .dest { height: 320vh; }
+  .dest:where([style]) { height: calc(var(--n) * 80vh); }
+  .journey { height: 280vh; }
+  .reel { height: calc(var(--n, 16) * 13vh + 4vh); }
+  .booking { height: 240vh; }
+}

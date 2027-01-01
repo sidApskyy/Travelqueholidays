@@ -36,7 +36,7 @@ export const tourPages = [
   tour({
     slug: 'kashmir-classic-5-nights-6-days', name: 'Kashmir Classic', film: 18,
     title: 'Kashmir 5 Nights 6 Days Package: Itinerary from Srinagar',
-    desc: 'Kashmir 5 nights 6 days package with a day-by-day itinerary from Srinagar: Dal Lake, Gulmarg, Sonamarg and a night in Pahalgam. What to check in your quote. Price on request.',
+    desc: 'Kashmir 5 nights 6 days package from Srinagar: a day-by-day itinerary for Dal Lake, Gulmarg, Sonamarg and a night in Pahalgam. Price on request.',
     teaser: 'Srinagar, Gulmarg, Sonamarg and Pahalgam in six days: the first-timer’s route.',
     eyebrow: 'Kashmir tour package · 5 nights / 6 days',
     h1: 'Kashmir 5 nights 6 days package: *the Kashmir Classic*',
@@ -100,7 +100,7 @@ export const tourPages = [
   tour({
     slug: 'kashmir-honeymoon', name: 'Kashmir Honeymoon', film: 0,
     title: 'Kashmir Honeymoon Package: 5 Nights 6 Days for Couples',
-    desc: 'Kashmir honeymoon package for couples: 5 nights 6 days through Srinagar, Gulmarg and Pahalgam with a houseboat option and a slower pace. Personal touches quoted individually.',
+    desc: 'Kashmir honeymoon package for couples: 5 nights 6 days in Srinagar, Gulmarg and Pahalgam, with a houseboat option and personal touches quoted one by one.',
     teaser: 'The same valleys at a slower rhythm for two, with a houseboat option.',
     eyebrow: 'Kashmir tour package for couples · 5 nights / 6 days',
     h1: 'Kashmir honeymoon package: *a slower rhythm for two*',
@@ -224,7 +224,7 @@ export const tourPages = [
   tour({
     slug: 'group-holidays', name: 'Group tours', film: 4,
     title: 'Kashmir Group Tour Packages for 10+ Travellers',
-    desc: 'Kashmir group tour packages for 10 or more travellers: rooming lists, vehicles, meals and timing planned together. Past guests describe groups of 9, 16 and 62. Group quote on request.',
+    desc: 'Kashmir group tour packages for 10+ travellers: rooms, vehicles, meals and timing planned together. Past groups of 9, 16 and 62. Group quote on request.',
     teaser: 'Ten travellers or sixty: rooms, vehicles and meals planned together.',
     eyebrow: 'Kashmir group tour packages · 10+ travellers',
     h1: 'Kashmir group tour packages: *one group, one clear plan*',

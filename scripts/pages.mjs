@@ -49,7 +49,7 @@ const MENU = [
   ['/family-holidays/', 'Family holidays'], ['/group-holidays/', 'Group tours'],
   ['/kashmir-srinagar/', 'Srinagar'], ['/kashmir-gulmarg/', 'Gulmarg'],
   ['/kashmir-pahalgam/', 'Pahalgam'], ['/kashmir-sonamarg/', 'Sonamarg'],
-  ['/best-time-to-visit-kashmir/', 'Best time to visit'], ['/kashmir-travel-guide/', 'Travel guide'],
+  ['/best-time-to-visit-kashmir/', 'Best time to visit'], ['/kashmir-in-winter/', 'Kashmir in winter'], ['/kashmir-travel-guide/', 'Travel guide'],
   ['/gallery/', 'Gallery'], ['/reviews/', 'Reviews'], ['/about-us/', 'Our story'], ['/contact/', 'Contact'],
 ].filter(([h]) => h === '/' || bySlug(h.slice(1, -1)));
 const menuList = `<ul class="menu__list">
@@ -65,8 +65,11 @@ const PLANNER = slice('<form class="planner"', '<p class="planner__note" id="pla
 const BOTTOM = home.slice(home.indexOf('<!-- FOOTER -->')).replace('/src/main.js', '/src/page.js');
 
 /* ---------- media ---------- */
+// posters: 480px for phones and small windows, 720px (public/posters/l) for large frames
+const srcset = (n) => `/posters/v${n + 1}.jpg 480w, /posters/l/v${n + 1}.jpg 720w`;
+const SIZES = { 'film--hero': '(max-width: 820px) 100vw, 42vw', 'film--band': '100vw', 'film--strip': '(max-width: 1320px) 100vw, 1200px', 'film--wide': '(max-width: 1060px) 100vw, 800px' };
 const film = (n, cap, cls = '') => `<figure class="film ${cls}">
-          <div class="film__frame"><img src="/posters/v${n + 1}.jpg" alt="${esc(cap || FILMS[n]?.[0] || 'Kashmir')}" loading="lazy" decoding="async" /><video data-src="/videos/v${n + 1}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>${cap ? `\n          <figcaption>${md(cap)}</figcaption>` : ''}
+          <div class="film__frame"><img src="/posters/v${n + 1}.jpg" srcset="${srcset(n)}" sizes="${SIZES[cls] || '(max-width: 1060px) 100vw, 800px'}" alt="${esc(cap || FILMS[n]?.[0] || 'Kashmir')}" loading="lazy" decoding="async" /><video data-src="/videos/v${n + 1}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>${cap ? `\n          <figcaption>${md(cap)}</figcaption>` : ''}
         </figure>`;
 
 /* ---------- content blocks ---------- */
@@ -295,7 +298,8 @@ function render(p) {
       ${article}
       </article>
       ${quoteCard(p)}
-    </div>`;
+    </div>
+    <div class="qbar" aria-label="Get a quote"><span><b>${esc(p.name)}</b><small>Quote on request · free, no obligation</small></span><a class="qbar__wa" href="${esc(wa(p.plan.topic))}" target="_blank" rel="noopener" aria-label="Ask on WhatsApp">WhatsApp</a><a class="btn btn--solid btn--sm" href="#plan" data-scrollto="#plan"><span>Get a quote</span></a></div>`;
   } else {
     body = `${hero.plain(p)}
     ${facts(p)}
@@ -316,6 +320,8 @@ function render(p) {
   <meta name="description" content="${esc(p.desc)}" />
   <meta name="theme-color" content="#07090c" />${p.noindex ? '\n  <meta name="robots" content="noindex" />' : `\n  <link rel="canonical" href="${canonical}" />`}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <meta property="og:type" content="${p.kind === 'Guide' ? 'article' : 'website'}" />
   <meta property="og:site_name" content="Travel Que Holidays" />
   <meta property="og:title" content="${esc(p.title)}" />
@@ -325,7 +331,7 @@ function render(p) {
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="en_IN" />
-  <meta name="twitter:card" content="summary_large_image" />${p.film != null ? `\n  <link rel="preload" as="image" href="/posters/v${p.film + 1}.jpg" />` : ''}
+  <meta name="twitter:card" content="summary_large_image" />${p.film != null ? `\n  <link rel="preload" as="image" href="/posters/v${p.film + 1}.jpg" imagesrcset="${srcset(p.film)}" imagesizes="${SIZES[`film--${p.layout === 'tour' ? 'band' : p.layout === 'guide' ? 'hero' : 'strip'}`]}" />` : ''}
   <script type="application/ld+json">${JSON.stringify(jsonld(p, canonical))}</script>
   <script>document.documentElement.classList.add('js');try{sessionStorage.removeItem('tq-cut')}catch(e){}</script>
   ${FONTS}
@@ -346,6 +352,8 @@ function render(p) {
 }
 
 for (const p of [...pages, notFound]) {
+  // search snippets: Google cuts titles at ~60 and descriptions at ~160 characters
+  if (!p.noindex && (p.title.length > 62 || p.desc.length > 160)) console.warn(`pages: ${p.slug} title ${p.title.length} / description ${p.desc.length} characters (keep ≤ 60 / ≤ 160)`);
   const html = render(p);
   const file = p.slug === '404' ? path.join(root, '404.html') : path.join(root, p.slug, 'index.html');
   fs.mkdirSync(path.dirname(file), { recursive: true });

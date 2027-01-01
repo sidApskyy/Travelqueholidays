@@ -5,9 +5,10 @@ import { Stage } from './scene.js';
 import { FallbackStage } from './fallback.js';
 import { buildReviews } from './reviews.js';
 import { buildSound } from './sound.js';
-import { buildFaq, buildWall, buildNext, buildNav, buildGallery, cutCover, cutReveal, readCut } from './modules.js';
+import { buildNav, cutCover, cutReveal, readCut } from './modules.js';
 import { buildJournal } from './journal.js';
 import { FILMS, REEL } from './films.js';
+import { vsrc, armNavThumbs } from './media.js';
 
 gsap.registerPlugin(ScrollTrigger);
 gsap.config({ nullTargetWarn: false }); // one engine, many pages: a scene that is absent is simply skipped
@@ -55,7 +56,7 @@ $$('[data-words]').forEach(splitWords);
 /* ------------------------------------------------------------------ */
 /* WebGL stage                                                         */
 /* ------------------------------------------------------------------ */
-const SOURCES = FILMS.map((_, i) => `/videos/v${i + 1}.mp4`);
+const SOURCES = FILMS.map((_, i) => vsrc(i + 1));
 // the reel's scroll length follows its film count (~20vh per film)
 $('.reel')?.style.setProperty('--n', REEL.length);
 $$('.reel__total').forEach((el) => { el.textContent = `/ ${REEL.length}`; });
@@ -132,22 +133,6 @@ const portrait = (hf, x, y, ry, rz, dim, extra = {}) => {
   return { x, y, w, h, rx: 0, ry, rz, radius: Math.max(14, w * 0.05), dim, alpha: 1, zoom: 1, bgDim: 0.42, snow: 0.55, ...extra };
 };
 
-/* small per-page offsets for the hero-end card pose (fractions of vw/vh, radians) */
-const HERO_END_TW = {
-  'kashmir-srinagar': { y: 0.012, ry: -0.05 },
-  'kashmir-gulmarg': { y: -0.008, ry: 0.07, rz: -0.015 },
-  'kashmir-pahalgam': { x: -0.02, ry: 0.04 },
-  'kashmir-sonamarg': { y: 0.015, ry: -0.03 },
-  'kashmir-classic-5-nights-6-days': { x: 0.02, rz: 0.02 },
-  'kashmir-honeymoon': { y: 0.01, ry: -0.08, rz: 0.02 },
-  'family-holidays': { y: -0.01, ry: 0.05 },
-  'group-holidays': { x: -0.015, ry: -0.06 },
-  gallery: { ry: 0.03 },
-  reviews: { rz: -0.02 },
-  'about-us': { ry: 0.06, y: 0.008 },
-  contact: { ry: -0.04 },
-};
-
 const STATES = {
   intro: () => ({ ...portrait(0.34, 0, 0, 0, 0.12, 0), alpha: 0, zoom: 1.3 }),
   hero: () => full(0.4, { snow: 0.9 }),
@@ -155,9 +140,6 @@ const STATES = {
     const p = narrow()
       ? portrait(0.62, 0, vh() * 0.02, -0.18, 0.03, 0.3)
       : portrait(0.76, vw() * 0.25, -vh() * 0.01, -0.34, 0.05, 0.06);
-    // each page's card settles at its own angle — the pose is part of the signature
-    const tw = HERO_END_TW[document.body.dataset.page || 'home'];
-    if (tw) { p.x += (tw.x || 0) * vw(); p.y += (tw.y || 0) * vh(); p.ry += tw.ry || 0; p.rz += tw.rz || 0; }
     return p;
   },
   manifesto: () => (phone() ? away(0.74) : narrow()
@@ -313,39 +295,10 @@ function buildHud() {
 /* ------------------------------------------------------------------ */
 /* Hero                                                                */
 /* ------------------------------------------------------------------ */
-/* each page opens its hero differently — the title is the page's signature */
-const HERO_IN = {
-  srinagar: { xPercent: -34, yPercent: 18, ease: 'power3.out', dur: 1.5 },          // current, like water
-  gulmarg: { yPercent: -118, rotate: -5, ease: 'power4.out', dur: 1.7 },           // snow settles from above
-  pahalgam: { xPercent: 120, ease: 'expo.out', dur: 1.4 },                         // streams in from the valley side
-  sonamarg:{ yPercent: 46, opacity: 0, ease: 'power2.out', dur: 1.9, stagger: 0.05 }, // slow, golden
-  'kashmir-classic-5-nights-6-days': { scaleY: 0, yPercent: 0, ease: 'expo.out', dur: 1.5 }, // letters grow
-  'kashmir-honeymoon': { yPercent: 30, filter: 'blur(12px)', ease: 'power3.out', dur: 1.8 }, // focus pull
-  'family-holidays': { yPercent: 70, scale: 0.3, ease: 'back.out(1.8)', dur: 1.3 }, // playful pop
-  'group-holidays': { yPercent: 210, rotate: 9, ease: 'power4.inOut', dur: 1.15 }, // dramatic drop
-  gallery: 'develop', reviews: 'wipe', 'about-us': 'ink', contact: 'fade', privacy: 'fade',
-};
-
 function heroIntro() {
   const tl = gsap.timeline();
   tl.to(card, { ...STATES.hero(), duration: 2.2, ease: 'expo.inOut', onComplete: () => { cardLive = true; } }, 0);
-  const page = document.body.dataset.page || 'home';
-  const v = HERO_IN[page] || { yPercent: 115, rotate: 6, ease: 'expo.out', dur: 1.5 };
-  if (v === 'develop' || v === 'wipe') {
-    // the headline itself develops / wipes in like film
-    tl.set('.hero__title', { clipPath: v === 'develop' ? 'inset(49% 0% 49% 0%)' : 'inset(0% 100% 0% 0%)' })
-      .to('.hero__title', { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.7, ease: 'expo.inOut' }, 1.15);
-  } else {
-    const from = { yPercent: v.yPercent ?? 0, ease: v.ease, duration: v.dur, stagger: v.stagger ?? 0.022 };
-    if (v.xPercent != null) from.xPercent = v.xPercent;
-    if (v.rotate != null) from.rotate = v.rotate;
-    if (v.scale != null) from.scale = v.scale;
-    if (v.opacity != null) from.opacity = v.opacity;
-    if (v.filter) from.filter = v.filter;
-    if (v.scaleY != null) { from.scaleY = v.scaleY; gsap.set('.hero__title .ch', { transformOrigin: '50% 100%' }); }
-    tl.from('.hero__title .ch', from, 1.1)
-      .to('.hero__title .ch', { clearProps: 'filter' }, 2.9);
-  }
+  tl.from('.hero__title .ch', { yPercent: 115, rotate: 6, duration: 1.5, stagger: 0.022, ease: 'expo.out' }, 1.1);
   tl.from('.hero__eyebrow', { opacity: 0, x: -30, duration: 1.2, ease: 'expo.out' }, 1.5)
     .from('.hero__foot > *', { opacity: 0, y: 30, duration: 1.2, stagger: 0.1, ease: 'expo.out' }, 1.7)
     .from('.hero__stats li', { opacity: 0, y: 24, duration: 1.1, stagger: 0.08, ease: 'expo.out' }, 1.8)
@@ -622,6 +575,7 @@ function buildDetails() {
   solid();
 
   // header navigation: dropdowns open on hover (CSS) and on click/tap/keyboard (here)
+  armNavThumbs();
   const items = $$('.nav__item');
   const closeNav = (except) => items.forEach((it) => {
     if (it === except) return;
@@ -849,6 +803,7 @@ function buildPlanner() {
     const val = (k, fb = 'not decided yet') => String(f.get(k) || '').trim() || fb;
     const msg = [
       `Hello Travel Que Holidays, I would like a quote${preset.topic ? ` for ${preset.topic}` : ''}.`,
+      ...(val('name', '') ? [`Name: ${val('name', '')}`] : []),
       `Destination: ${val('dest')}`,
       `Trip type: ${val('type')}`,
       `Travel month: ${val('month', 'flexible')}`,
@@ -911,7 +866,6 @@ async function boot() {
   }
   if (import.meta.env.DEV) window.__sound = sound;
   buildReel();
-  buildGallery({ stage, reduced, isTouch, lenis });
   buildDetails();
   buildPackages();
   buildJournal({ stage, reduced, isTouch, lenis });
@@ -924,9 +878,6 @@ async function boot() {
   buildMagnetic();
   buildMenu();
   buildPlanner();
-  buildFaq({ reduced });
-  buildWall({ reduced });
-  buildNext({ stage, reduced });
   buildNav({ travelTo, lenis });
 
   // late fonts or images can change the page height; keep every trigger measured against reality

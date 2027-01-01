@@ -3,6 +3,7 @@
 // that works without this file; this only adds the header, menu, planner and a few calm touches.
 import './style.css';
 import './page.css';
+import { LITE, vsrc, armNavThumbs } from './media.js';
 
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -12,6 +13,7 @@ document.documentElement.classList.add('js');
 /* header: steps aside on the way down, returns on the way up */
 function header() {
   const el = $('.header');
+  armNavThumbs();
   const items = $$('.nav__item');
   const closeNav = (except) => items.forEach((it) => {
     if (it === except) return;
@@ -125,6 +127,7 @@ function planner() {
     const val = (k, fb = 'not decided yet') => String(f.get(k) || '').trim() || fb;
     const msg = [
       `Hello Travel Que Holidays, I would like a quote${preset.topic ? ` for ${preset.topic}` : ''}.`,
+      ...(val('name', '') ? [`Name: ${val('name', '')}`] : []),
       `Destination: ${val('dest')}`,
       `Trip type: ${val('type')}`,
       `Travel month: ${val('month', 'flexible')}`,
@@ -155,7 +158,7 @@ function calm() {
     const vio = new IntersectionObserver((es) => es.forEach((e) => {
       const v = e.target;
       if (e.isIntersecting) {
-        if (!v.src) v.src = v.dataset.src;
+        if (!v.src) v.src = LITE ? v.dataset.src.replace('/videos/', '/videos/m/') : v.dataset.src;
         v.play().then(() => v.classList.add('is-on')).catch(() => {});
       } else v.pause();
     }), { rootMargin: '200px 0px', threshold: 0.15 });
@@ -185,6 +188,30 @@ function calm() {
     tick();
     setInterval(tick, 1000);
   }
+
+  // tour pages on phones: a slim quote bar after the hero, out of the way over the planner
+  const qbar = $('.qbar');
+  if (qbar) {
+    const hero = $('.dh'), plan = $('#plan');
+    const place = () => {
+      const past = hero.getBoundingClientRect().bottom < 0;
+      const atPlan = plan.getBoundingClientRect().top < innerHeight;
+      qbar.classList.toggle('is-on', past && !atPlan);
+    };
+    addEventListener('scroll', place, { passive: true });
+    place();
+  }
+
+  // wide tables on phones: fade the right edge while there is more to swipe to
+  $$('.tbl').forEach((t) => {
+    const mark = () => {
+      t.classList.toggle('is-scroll', t.scrollWidth > t.clientWidth + 2);
+      t.classList.toggle('is-end', t.scrollLeft + t.clientWidth >= t.scrollWidth - 4);
+    };
+    t.addEventListener('scroll', mark, { passive: true });
+    addEventListener('resize', mark);
+    mark();
+  });
 
   // WhatsApp button: appears after the first screen, steps aside over the planner and footer
   const fab = $('.wa-float');
@@ -238,7 +265,7 @@ function gallery() {
     const v = $('video', t);
     if (!fine || reduced) return;
     t.addEventListener('pointerenter', () => {
-      if (!v.src) v.src = `/videos/v${films[i].f}.mp4`;
+      if (!v.src) v.src = vsrc(films[i].f);
       v.play().then(() => t.classList.add('is-on')).catch(() => {});
     });
     t.addEventListener('pointerleave', () => { v.pause(); t.classList.remove('is-on'); });
@@ -269,7 +296,7 @@ function gallery() {
     $('.lb__num', lb).textContent = `${String(open + 1).padStart(2, '0')} / ${films.length}`;
     $('.lb__title', lb).textContent = f.title;
     $('.lb__place', lb).textContent = f.place;
-    v.src = `/videos/v${f.f}.mp4`;
+    v.src = vsrc(f.f);
     poster.src = `/posters/v${f.f}.jpg`;
     poster.hidden = false;
     v.play().then(() => { poster.hidden = true; }).catch(() => {});

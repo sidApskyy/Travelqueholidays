@@ -46,6 +46,12 @@ Editorial pages — READ THIS FIRST for anything that is not the home page (ROAD
 - New page = add to the right pages-*.mjs, to `MENU` in scripts/pages.mjs, to the header `.nav`, burger `.menu__pages` and footer in index.html, and to `NAMES` in src/modules.js.
 - Screenshots for QA: `node E:qashot.mjs <slug,slug> 1440x900,390x800 top` and `node E:qaslice.mjs <slug> 390x800 "0,#section-id"` (needs `npm run dev`); view the PNGs in `E:qashots`.
 - `render.yaml` carries redirects from the old WordPress URLs; they apply only when the Render service is created from the Blueprint.
+- Media (`src/media.js`): `vsrc(n)` picks `/videos/m/vN.mp4` (480px light encode) when `LITE` (small screen, data saver, slow network), else `/videos/vN.mp4`. New film = also encode the light copy and a 720px still:
+  `ffmpeg -i public/videos/vN.mp4 -an -vf scale=480:-2 -c:v libx264 -preset slow -crf 30 -maxrate 650k -bufsize 1300k -g 60 -pix_fmt yuv420p -movflags +faststart public/videos/m/vN.mp4` and
+  `ffmpeg -ss 0.4 -i public/videos/vN.mp4 -frames:v 1 -q:v 4 public/posters/l/vN.jpg` (ffmpeg = node_modules/ffmpeg-static/ffmpeg.exe).
+- Header dropdown thumbnails use `data-src` and load on first use of the nav (`armNavThumbs`). Keep that for any new dropdown item.
+- OG images: `node scripts/_og-pages.mjs slug,slug > og-pages.json && python scripts/_og.py og-pages.json E:\qa` (fonts live in E:\qa), then delete og-pages.json.
+- The generator warns when a title is over 60 or a description over 160 characters — fix the content, don't ignore it.
 - The sections below describe the HOME engine; where they say "every page", read "the home page".
 
 Multi-page (read ROADMAP.md for the vision, phases and status)
