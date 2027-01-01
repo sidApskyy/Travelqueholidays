@@ -113,6 +113,9 @@ const NAMES = {
   '/about-us/': 'Our story',
   '/contact/': 'Contact',
   '/privacy/': 'Privacy',
+  '/kashmir-tour-packages/': 'Tour packages',
+  '/best-time-to-visit-kashmir/': 'The seasons',
+  '/kashmir-travel-guide/': 'Travel guide',
 };
 
 /* Each destination gets its own curtain cut — cover and reveal are a pair.

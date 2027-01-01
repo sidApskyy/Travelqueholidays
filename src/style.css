@@ -1462,3 +1462,7 @@ body[data-page="about-us"] { --grade: rgba(24, 30, 48, 0.18); }
 body[data-page="contact"] { --grade: rgba(78, 138, 148, 0.12); }
 body[data-page="privacy"] { --grade: rgba(118, 118, 130, 0.09); }
 body[data-page="notfound"] { --grade: rgba(24, 30, 48, 0.18); }
+
+/* page-to-page: a plain cross-fade (editorial pages have no curtain) */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

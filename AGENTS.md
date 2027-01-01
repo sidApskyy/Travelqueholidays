@@ -37,6 +37,17 @@ Notes
 - Headless Playwright + `--use-angle=swiftshader` renders the WebGL stage at ~1fps, so gsap animations (curtain cuts, reveals) finish in 1–2 frames and look "instant/broken" in probes. QA scripts live in `E:\qa\*.mjs`; for animation/cut checks use `http://localhost:5173/?nogl` (fallback stage, ~8fps) or a real GPU browser. Do not "fix" cuts that only fail under swiftshader.
 - Journey map (src/journey.js): camera rig = cover-fit `viewBox` dolly + CSS `rotateX` tilt on the svg; labels are HTML projected per-frame to stay upright (`project()`). Each day has a mini day/night cycle (`nightTarget`/`sunT`/`sleepTown`), dotted `journey__plan` for today's leg, `journeyFlow` light pulses masked to the travelled trail (`trailMask`), town glows at night, headlight beam tied to speed. Day counter = `.dr` digit reels inside `#jNum` (rolled via yPercent). Never set `.jlabel` left/top — positions come from `project()`.
 
+Editorial pages — READ THIS FIRST for anything that is not the home page (ROADMAP "PHASE 7")
+- Only the HOME page is the cinematic WebGL film (`index.html` + `src/main.js`). Every other page is a calm editorial page: real text, tables, FAQ, inline film windows, fade-in-once. The owner asked for this (minimal animation + rich SEO content off-home). Do not bring pinned scenes, the 3D card or the preloader back to sub-pages.
+- Runtime for those pages: `src/page.js` (≈9 kB, no three.js/gsap/lenis) + `src/page.css` on top of `src/style.css` (chrome). Body class `is-doc doc-guide|doc-tour|doc-plain`.
+- Content: `site/content.mjs` → `site/pages-dest.mjs`, `pages-tours.mjs`, `pages-guides.mjs`, `pages-company.mjs`. Block format is documented at the top of `pages-dest.mjs`. Generator: `scripts/pages.mjs` (`node scripts/pages.mjs --words` prints word counts).
+- SEO: keyword map, on-page rules and the verified fact sheet live in `site/SEO.md`. One primary phrase per page. Never invent prices, hotels, licences, guarantees or company practices ("we always…") — the old site deliberately hedges ("confirmed in your quotation"); keep that voice.
+- Review quotes (`{ quote: [...] }`) must be complete sentences copied verbatim from `site/reviews.json`.
+- New page = add to the right pages-*.mjs, to `MENU` in scripts/pages.mjs, to the header `.nav`, burger `.menu__pages` and footer in index.html, and to `NAMES` in src/modules.js.
+- Screenshots for QA: `node E:qashot.mjs <slug,slug> 1440x900,390x800 top` and `node E:qaslice.mjs <slug> 390x800 "0,#section-id"` (needs `npm run dev`); view the PNGs in `E:qashots`.
+- `render.yaml` carries redirects from the old WordPress URLs; they apply only when the Render service is created from the Blueprint.
+- The sections below describe the HOME engine; where they say "every page", read "the home page".
+
 Multi-page (read ROADMAP.md for the vision, phases and status)
 - 11 sub-pages + 404 are GENERATED: `site/content.mjs` (content as data) -> `scripts/pages.mjs` -> `<slug>/index.html`. Never edit generated HTML. `npm run pages` regenerates (also runs before dev/build). `vite.config.js` is multi-page (`appType: 'mpa'`).
 - `src/main.js` is the one engine for all pages; builders no-op when their scene is absent. Section attributes: `data-card`, `data-video`, `data-letterbox`, `data-section`; lit paragraph gold words via `data-keys`; pinned `.dest`/`.booking` take N chapters/steps (`style="--n:N"`).

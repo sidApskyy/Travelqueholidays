@@ -172,9 +172,62 @@ DONE round 4 (the journal + per-page signatures):
   card pose offset (HERO_END_TW), (c) a colour grade tinting only the film+card via body::after
   (--grade per data-page; UI stays crisp). Generated pages emit data-page from the slug.
 
+## PHASE 7 — Editorial redesign of every page except home (owner request, 29 Dec 2026)
+
+Owner's brief: "content is too little and every page feels the same. Keep the animation on the HOME
+page. Other pages: minimal animation, good content, written for SEO with researched keywords.
+Redesign every page except home."
+
+THIS SUPERSEDES the "Vision" line that says every page uses the same engine. New rule:
+- HOME (`index.html` + `src/main.js`) = the cinematic film. Do not touch its design.
+- EVERY OTHER PAGE = a calm editorial page: real text, tables, FAQs, one or two inline film
+  windows, fade-in-once reveals. No WebGL, no pinned scroll scenes, no flying card, no preloader.
+
+How it is built
+- `site/content.mjs` re-exports pages from `site/pages-dest.mjs`, `site/pages-tours.mjs`,
+  `site/pages-company.mjs`, `site/pages-guides.mjs` (block-based content, see the header of pages-dest.mjs).
+- `scripts/pages.mjs` renders three layouts so page types do not look alike:
+  `guide` (destinations: split hero + facts strip + sticky table of contents),
+  `tour` (wide film band hero + sticky quote card + day timeline),
+  `plain` (company pages: centred hero, single column).
+- `src/page.js` (no three.js, no gsap) + `src/page.css` = the whole runtime for these pages.
+  Header/menu/footer/planner markup is still sliced from `index.html`, styled by `src/style.css`.
+- Keyword map, on-page rules and the verified fact sheet: `site/SEO.md`. Read it before writing copy.
+
+Phases (do the first one not marked DONE; update this list as you go)
+- 7.0 Research: keyword map + fact sheet -> `site/SEO.md`.                          STATUS: DONE
+- 7.1 Editorial engine: generator layouts, `src/page.js`, `src/page.css`.           STATUS: DONE
+- 7.2 Destination guides rewritten (Srinagar, Gulmarg, Pahalgam, Sonamarg).         STATUS: DONE (1,200–1,500 words each)
+- 7.3 Tour pages rewritten (Classic, Honeymoon, Family, Group).                     STATUS: DONE (900–1,400 words each)
+- 7.4 Company pages (About, Contact, Reviews, Gallery, Privacy, 404).               STATUS: DONE
+- 7.5 New search pages: `/best-time-to-visit-kashmir/`, `/kashmir-tour-packages/`,
+      `/kashmir-travel-guide/`. Add each to the header nav, footer and `MENU`.      STATUS: DONE (all three live, in nav/footer/menu)
+- 7.6 Technical SEO: titles/descriptions per SEO.md, JSON-LD (FAQPage, TouristTrip,
+      TouristDestination, BreadcrumbList, TravelAgency), sitemap, redirects for the old
+      WordPress URLs in `render.yaml`, home page title/H1 check.                    STATUS: DONE except: per-page OG images for the 3 new pages (they fall back to /og.jpg; run scripts/_og.py), home H1 unchanged by design
+- 7.7 QA: build; every page at 1440 and 390 wide; no horizontal scroll; no-JS;
+      keyboard; word counts (target 900+ on destination/tour pages).                STATUS: PARTLY — build passes; all 16 pages checked at 1440 and 390 (no console errors, no sideways scroll, one h1); screenshots reviewed for guide/tour/plain layouts. NOT done: keyboard-only pass, real phone, Lighthouse
+- 7.8 Clean-up (optional): remove sub-page-only code from `src/main.js`/`modules.js`
+      (buildNext, HERO_IN variants, CUTS for pages) now that sub-pages do not load it. STATUS: TODO
+
+Needs the owner (blocks the best SEO results)
+- Real "from ₹" prices per tour (enables `/kashmir-trip-cost/` and price-rich results).
+- Hotel/houseboat names or categories actually used; vehicle types; what is always included.
+- Registration/licence details (J&K Tourism registration, GST) if any — strong trust signals.
+- Team and office photographs; Ishfaq's short story (years in the trade, where he is from).
+- Google Search Console access after deploy, to see which phrases actually bring visitors.
+
+Phase 7 follow-ups (next agent, in this order)
+1. Owner review of every factual claim on the new pages (distances, gondola, taxi rules, closures) — he lives there.
+2. Add real prices / hotel categories / registration details when the owner sends them, then build `/kashmir-trip-cost/`.
+3. OG images for kashmir-tour-packages, best-time-to-visit-kashmir, kashmir-travel-guide.
+4. Month pages if Search Console shows demand: `/kashmir-in-december/`, `/kashmir-in-april/` (data already in SEO.md).
+5. Phase 7.8 clean-up of dead sub-page code in main.js/modules.js (buildNext, buildFaq, buildWall, buildGallery, HERO_IN variants).
+6. After deploy: submit `/sitemap.xml` in Google Search Console; re-check the fact sheet every season.
+
 ## Continuation prompt (paste to the next agent)
 
-"Read AGENTS.md and ROADMAP.md in E:\travelling. Continue from the first phase/item not marked DONE.
+"Read AGENTS.md and ROADMAP.md in E:\travelling. Start with "PHASE 7" and its follow-ups list, then site/SEO.md. Continue from the first item not marked DONE.
 Keep the vision and rules of taste. Content only from site/content.mjs facts. After each change run
 `npm run build` and check the page in the browser at 1440x900 and 390x800. Update ROADMAP.md status."
 

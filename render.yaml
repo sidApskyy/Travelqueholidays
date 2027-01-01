@@ -7,3 +7,101 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "20"
+    # old WordPress addresses that no longer exist -> their closest new page
+    routes:
+      - type: redirect
+        source: /holiday-packages
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /holiday-packages/
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /kashmir-short-break
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /kashmir-short-break/
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /kashmir-extended
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /kashmir-extended/
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /kashmir-vaishno-devi
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /kashmir-vaishno-devi/
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /ladakh-explorer
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /ladakh-explorer/
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /kashmir-photography-tour
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /kashmir-photography-tour/
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /destinations
+        destination: /kashmir-travel-guide/
+      - type: redirect
+        source: /destinations/
+        destination: /kashmir-travel-guide/
+      - type: redirect
+        source: /faq
+        destination: /kashmir-travel-guide/
+      - type: redirect
+        source: /faq/
+        destination: /kashmir-travel-guide/
+      - type: redirect
+        source: /travel-safely
+        destination: /kashmir-travel-guide/
+      - type: redirect
+        source: /travel-safely/
+        destination: /kashmir-travel-guide/
+      - type: redirect
+        source: /booking-payment-cancellation
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /booking-payment-cancellation/
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /privacy-policy
+        destination: /privacy/
+      - type: redirect
+        source: /privacy-policy/
+        destination: /privacy/
+      - type: redirect
+        source: /betaab-valley
+        destination: /kashmir-pahalgam/
+      - type: redirect
+        source: /betaab-valley/
+        destination: /kashmir-pahalgam/
+      - type: redirect
+        source: /chinar-garden
+        destination: /kashmir-srinagar/
+      - type: redirect
+        source: /chinar-garden/
+        destination: /kashmir-srinagar/
+      - type: redirect
+        source: /doodhpathri
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /doodhpathri/
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /katra
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /katra/
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /pangong-lake
+        destination: /kashmir-tour-packages/
+      - type: redirect
+        source: /pangong-lake/
+        destination: /kashmir-tour-packages/
