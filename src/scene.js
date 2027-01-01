@@ -69,7 +69,7 @@ export class Stage {
     this.posters = sources.map((src) => {
       const t = new THREE.Texture();
       this.posterJobs.push(new Promise((res) => {
-        loader.load(src.replace('/videos/', '/posters/').replace('.mp4', '.jpg'), (img) => {
+        loader.load('/posters/' + src.slice(src.lastIndexOf('/') + 1).replace(/\.mp4$/, '.jpg'), (img) => {
           t.image = img.image;
           t.needsUpdate = true;
           res();
