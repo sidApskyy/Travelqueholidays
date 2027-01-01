@@ -49,7 +49,7 @@ Editorial pages — READ THIS FIRST for anything that is not the home page (ROAD
 - Media (`src/media.js`): `vsrc(n)` picks `/videos/m/vN.mp4` (480px light encode) when `LITE` (small screen, data saver, slow network), else `/videos/vN.mp4`. New film = also encode the light copy and a 720px still:
   `ffmpeg -i public/videos/vN.mp4 -an -vf scale=480:-2 -c:v libx264 -preset slow -crf 30 -maxrate 650k -bufsize 1300k -g 60 -pix_fmt yuv420p -movflags +faststart public/videos/m/vN.mp4` and
   `ffmpeg -ss 0.4 -i public/videos/vN.mp4 -frames:v 1 -q:v 4 public/posters/l/vN.jpg` (ffmpeg = node_modules/ffmpeg-static/ffmpeg.exe).
-- Header dropdown thumbnails use `data-src` and load on first use of the nav (`armNavThumbs`). Keep that for any new dropdown item.
+- Header dropdowns: one shared script, `src/nav.js` (`initHeaderNav`), used by main.js and page.js. It keeps exactly one panel open (`.is-open`; CSS `.nav.js-nav` hides the rest), uses hover intent, and brings a hidden header back when the pointer touches the top edge. Thumbnails use `data-src` and load on first use (`armNavThumbs`). Do not add CSS `:hover`/`:focus-within` openers for panels.
 - OG images: `node scripts/_og-pages.mjs slug,slug > og-pages.json && python scripts/_og.py og-pages.json E:\qa` (fonts live in E:\qa), then delete og-pages.json.
 - The generator warns when a title is over 60 or a description over 160 characters — fix the content, don't ignore it.
 - The sections below describe the HOME engine; where they say "every page", read "the home page".

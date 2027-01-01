@@ -3,7 +3,8 @@
 // that works without this file; this only adds the header, menu, planner and a few calm touches.
 import './style.css';
 import './page.css';
-import { LITE, vsrc, armNavThumbs } from './media.js';
+import { LITE, vsrc } from './media.js';
+import { initHeaderNav } from './nav.js';
 
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -13,55 +14,25 @@ document.documentElement.classList.add('js');
 /* header: steps aside on the way down, returns on the way up */
 function header() {
   const el = $('.header');
-  armNavThumbs();
-  const items = $$('.nav__item');
-  const closeNav = (except) => items.forEach((it) => {
-    if (it === except) return;
-    it.classList.remove('is-open');
-    $('.nav__btn', it).setAttribute('aria-expanded', 'false');
-  });
+  const nav = initHeaderNav({ header: el, onReveal: () => { last = window.scrollY; } });
   let last = window.scrollY;
   const bar = $('#readBar');
   const onScroll = () => {
     const y = window.scrollY;
     el.classList.toggle('is-solid', y > 40);
-    const busy = !!el.querySelector(':focus-visible') || el.matches(':hover') || document.body.classList.contains('menu-open');
     if (Math.abs(y - last) > 6) {
-      const away = y > last && y > 160 && !busy;
+      const away = y > last && y > 160 && !nav.busy() && !document.body.classList.contains('menu-open');
       el.classList.toggle('is-away', away);
-      if (away) closeNav();
+      if (away) nav.closeAll();
       last = y;
     }
     if (bar) bar.style.transform = `scaleX(${Math.min(1, y / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4)})`;
   };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-
-  items.forEach((it) => {
-    const btn = $('.nav__btn', it);
-    const links = $$('.nav__drop a', it);
-    btn.addEventListener('click', () => {
-      const open = !it.classList.contains('is-open');
-      closeNav(it);
-      it.classList.toggle('is-open', open);
-      btn.setAttribute('aria-expanded', String(open));
-    });
-    it.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeNav(); btn.focus(); return; }
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      e.preventDefault();
-      it.classList.add('is-open');
-      btn.setAttribute('aria-expanded', 'true');
-      const i = links.indexOf(document.activeElement);
-      const d = e.key === 'ArrowDown' ? 1 : -1;
-      links[i < 0 ? (d > 0 ? 0 : links.length - 1) : (i + d + links.length) % links.length].focus();
-    });
-  });
-  document.addEventListener('click', (e) => { if (!e.target.closest('.nav__item')) closeNav(); });
-  $$('.nav a, .menu a').forEach((a) => {
+  $$('.menu a').forEach((a) => {
     if (new URL(a.href).pathname !== location.pathname || a.hash) return;
     a.setAttribute('aria-current', 'page');
-    a.closest('.nav__item')?.classList.add('is-current');
   });
 }
 

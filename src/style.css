@@ -1105,7 +1105,7 @@ div.jlabel { cursor: default; }
   width: min(660px, calc(100vw - 48px)); padding: 10px;
   display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
   border-radius: 22px;
-  background: rgba(9, 12, 16, 0.9);
+  background: rgba(9, 12, 16, 0.97);
   border: 1px solid rgba(244, 240, 232, 0.1);
   backdrop-filter: blur(26px) saturate(1.15); -webkit-backdrop-filter: blur(26px) saturate(1.15);
   box-shadow: 0 50px 110px rgba(0, 0, 0, 0.6);
@@ -1138,6 +1138,13 @@ div.jlabel { cursor: default; }
 .nav__drop small { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nav__drop a[aria-current] b { color: var(--gold); }
 .header.is-away .nav__drop { opacity: 0; visibility: hidden; transform: translateY(12px); }
+/* with JS (.js-nav) only the .is-open item shows its panel; a panel being replaced disappears at once */
+.nav.js-nav .nav__item:not(.is-open) .nav__drop { opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity 0.2s ease, transform 0.3s var(--ease), visibility 0s 0.2s; }
+.nav.js-nav .nav__item:not(.is-open) .nav__drop a { opacity: 0; transform: translateY(8px); }
+.nav.js-nav:has(.is-open) .nav__item:not(.is-open) .nav__drop { transition: none; }
+.nav.js-nav .nav__item:not(.is-open):not(.is-current) .nav__btn::after { transform: scaleX(0); }
+.nav.js-nav .nav__item:not(.is-open) .nav__btn svg { transform: none; opacity: 0.55; }
+.nav.js-nav .nav__item:not(.is-open):hover .nav__btn { color: var(--snow); }
 @media (max-width: 1240px) { .nav { display: none; } }
 
 /* solid bar once the page is travelling — keeps the nav legible over content */

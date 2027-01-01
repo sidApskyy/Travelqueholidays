@@ -8,7 +8,8 @@ import { buildSound } from './sound.js';
 import { buildNav, cutCover, cutReveal, readCut } from './modules.js';
 import { buildJournal } from './journal.js';
 import { FILMS, REEL } from './films.js';
-import { vsrc, armNavThumbs } from './media.js';
+import { vsrc } from './media.js';
+import { initHeaderNav } from './nav.js';
 
 gsap.registerPlugin(ScrollTrigger);
 gsap.config({ nullTargetWarn: false }); // one engine, many pages: a scene that is absent is simply skipped
@@ -560,56 +561,19 @@ function buildReel() {
 /* Small living details: hero badge, Kashmir clock                     */
 /* ------------------------------------------------------------------ */
 function buildDetails() {
-  // header steps aside while you travel down, returns the moment you look back up
+  // header steps aside while you travel down, returns when you scroll up or reach for the top edge
   const header = $('.header');
+  const nav = initHeaderNav({ header });
   const solid = () => header.classList.toggle('is-solid', window.scrollY > 60 || lenis.scroll > 60);
   lenis.on('scroll', ({ direction, scroll }) => {
     solid();
     if (!direction) return;
     // never pull the header away from someone who is using it
-    const busy = travelling || header.matches(':focus-within') || header.matches(':hover');
-    const away = direction > 0 && scroll > 140 && !busy;
+    const away = direction > 0 && scroll > 140 && !travelling && !nav.busy();
     header.classList.toggle('is-away', away);
-    if (away) closeNav();
+    if (away) nav.closeAll();
   });
   solid();
-
-  // header navigation: dropdowns open on hover (CSS) and on click/tap/keyboard (here)
-  armNavThumbs();
-  const items = $$('.nav__item');
-  const closeNav = (except) => items.forEach((it) => {
-    if (it === except) return;
-    it.classList.remove('is-open');
-    $('.nav__btn', it).setAttribute('aria-expanded', 'false');
-  });
-  items.forEach((it) => {
-    const btn = $('.nav__btn', it);
-    btn.addEventListener('click', () => {
-      const open = !it.classList.contains('is-open');
-      closeNav(it);
-      it.classList.toggle('is-open', open);
-      btn.setAttribute('aria-expanded', String(open));
-    });
-    // keyboard: arrows open the panel and roam its links, Escape returns to the button
-    const links = $$('.nav__drop a', it);
-    it.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeNav(); btn.focus(); return; }
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      e.preventDefault();
-      it.classList.add('is-open');
-      btn.setAttribute('aria-expanded', 'true');
-      const i = links.indexOf(document.activeElement);
-      const d = e.key === 'ArrowDown' ? 1 : -1;
-      links[i < 0 ? (d > 0 ? 0 : links.length - 1) : (i + d + links.length) % links.length].focus();
-    });
-  });
-  document.addEventListener('click', (e) => { if (!e.target.closest('.nav__item')) closeNav(); });
-  // mark where we are
-  $$('.nav a').forEach((a) => {
-    if (new URL(a.href).pathname !== location.pathname) return;
-    a.setAttribute('aria-current', 'page');
-    a.closest('.nav__item')?.classList.add('is-current');
-  });
 
   const badge = $('#badgeSvg');
   let rot = 0;
